@@ -203,6 +203,7 @@ Group={$appUser}
 WorkingDirectory={$remotePath}
 EnvironmentFile={$envDir}/env
 ExecStart={$remotePath}/rr serve -c .rr.yaml
+KillMode=mixed
 Restart=on-failure
 RestartSec=5
 StandardOutput=journal

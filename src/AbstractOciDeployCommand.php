@@ -124,10 +124,14 @@ abstract class AbstractOciDeployCommand extends Command
         $this->sshAs($appUser, $ip, "rm -f {$remotePath}/runtime/cache/ro/routes-cache.bin");
         $output->writeln('<info>OK</info>');
 
-        // 7. Restart RoadRunner
+        // 7. Restart RoadRunner (stop → kill orphan workers → start)
         $output->write(' * Restarting RoadRunner. ');
-        $this->sshExec($config, $ip, "systemctl restart {$serviceName}", true);
-        sleep(2);
+        $workerCmd = $config->rrWorkerCommand();
+        $this->sshExec($config, $ip, "systemctl stop {$serviceName}", true);
+        $this->sshExec($config, $ip, "pkill -9 -f \"{$workerCmd}\" 2>/dev/null; true", true);
+        sleep(1);
+        $this->sshExec($config, $ip, "systemctl start {$serviceName}", true);
+        sleep(3);
         $serviceCheck = trim($this->sshExec($config, $ip, "systemctl is-active {$serviceName} 2>&1", true));
         if ($serviceCheck === 'active') {
             $output->writeln('<info>OK</info>');
