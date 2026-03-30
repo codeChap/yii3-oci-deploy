@@ -22,7 +22,7 @@ abstract class AbstractOciSetupCommand extends Command
 
     protected function configure(): void
     {
-        $this->addArgument('ip', InputArgument::REQUIRED, 'IP address of the new instance');
+        $this->addArgument('ip', InputArgument::OPTIONAL, 'IP address of the new instance (defaults to prodIp())');
     }
 
     /**
@@ -36,14 +36,12 @@ abstract class AbstractOciSetupCommand extends Command
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $ip = $input->getArgument('ip');
-
-        if (!filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4)) {
-            $output->writeln("<error>Invalid IPv4 address: {$ip}</error>");
+        $config = $this->config;
+        $ip = $this->resolveIp($input, $output, $config);
+        if ($ip === null) {
             return Command::FAILURE;
         }
 
-        $config = $this->config;
         $remotePath = $config->remotePath();
         $appUser = $config->appUser();
         $displayName = $config->displayName();

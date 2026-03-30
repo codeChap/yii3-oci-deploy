@@ -23,7 +23,7 @@ abstract class AbstractOciDeployCommand extends Command
     protected function configure(): void
     {
         $this
-            ->addArgument('ip', InputArgument::REQUIRED, 'IP address of the server')
+            ->addArgument('ip', InputArgument::OPTIONAL, 'IP address of the server (defaults to prodIp())')
             ->addOption('skip-composer', null, InputOption::VALUE_NONE, 'Skip composer install');
     }
 
@@ -38,14 +38,11 @@ abstract class AbstractOciDeployCommand extends Command
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $ip = $input->getArgument('ip');
-
-        if (!filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4)) {
-            $output->writeln("<error>Invalid IPv4 address: {$ip}</error>");
+        $config = $this->config;
+        $ip = $this->resolveIp($input, $output, $config);
+        if ($ip === null) {
             return Command::FAILURE;
         }
-
-        $config = $this->config;
         $appUser = $config->appUser();
         $remotePath = $config->remotePath();
         $serviceName = strtolower($config->displayName()) . '-rr';

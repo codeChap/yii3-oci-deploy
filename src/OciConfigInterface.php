@@ -67,4 +67,11 @@ interface OciConfigInterface
     public function resolveOciBin(): ?string;
 
     public function resolveSshKeyPath(): string;
+
+    /**
+     * Production server IP address.
+     * Used as the default when no IP argument is provided to deploy commands.
+     * Return null if no default is configured.
+     */
+    public function prodIp(): ?string;
 }

@@ -43,6 +43,7 @@ final class OciConfig implements OciConfigInterface
     public function remotePath(): string { return '/home/myapp/htdocs/myapp.com'; }
     public function canonicalWww(): bool { return false; } // bare domain canonical
     public function systemdRequires(): ?string { return null; } // or 'mariadb.service'
+    public function prodIp(): ?string { return '1.2.3.4'; } // default IP for deploy commands
     // ... all other interface methods
 }
 ```
@@ -140,8 +141,10 @@ What it does:
 Full automated setup of a freshly provisioned instance.
 
 ```
-php yii oci:setup <IP_ADDRESS>
+php yii oci:setup [<IP_ADDRESS>]
 ```
+
+The IP argument is optional for all commands. When omitted, the value from `prodIp()` in your config is used.
 
 What it does:
 1. Verifies SSH access to the instance
@@ -163,7 +166,7 @@ What it does:
 Obtains a Let's Encrypt certificate and configures Nginx for HTTPS.
 
 ```
-php yii oci:ssl <IP_ADDRESS>
+php yii oci:ssl [<IP_ADDRESS>]
 ```
 
 What it does:
@@ -184,7 +187,7 @@ Auto-renewal is handled by the acme.sh cron job installed during cloud-init.
 Full deployment with composer install.
 
 ```
-php yii oci:deploy <IP_ADDRESS> [--skip-composer]
+php yii oci:deploy [<IP_ADDRESS>] [--skip-composer]
 ```
 
 What it does:
@@ -201,10 +204,14 @@ What it does:
 Fast incremental code push. No composer install, no rebuilds.
 
 ```
-php yii oci:update <IP_ADDRESS>
+php yii oci:update [<IP_ADDRESS>]
 ```
 
-This is the recommended command for day-to-day code changes. It rsyncs code, deploys the RR config, clears cache, and restarts the service.
+This is the recommended command for day-to-day code changes. It rsyncs code, deploys the RR config, clears cache, and restarts the service. When `prodIp()` is configured, the IP can be omitted:
+
+```
+php yii oci:update
+```
 
 ## Architecture
 
